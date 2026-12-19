@@ -115,11 +115,13 @@ class UserActivitySimulationTest {
             new ConsoleCommandReader(new BufferedReader(new StringReader(input)), new CommandParser(), dispatcher).run();
         }
 
-        assertEquals("Data modified by logged in user: alice" + NL
+        assertEquals("User logged in: alice" + NL
+                + "Data modified by logged in user: alice" + NL
                 + "Data modified by logged in user: alice" + NL
                 + "Logged-in users: 1" + NL
                 + "Data modifications per user:" + NL
                 + "  alice: 2" + NL
+                + "User logged out: alice" + NL
                 + "Logged-in users: 0" + NL
                 + "Data modifications per user:" + NL
                 + "  alice: 2" + NL, output.toString(StandardCharsets.UTF_8));

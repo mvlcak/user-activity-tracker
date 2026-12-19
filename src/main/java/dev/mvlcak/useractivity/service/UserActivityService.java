@@ -17,11 +17,15 @@ public class UserActivityService {
     }
 
     public void login(UserId userId) {
-        userActivityRepository.login(userId);
+        if (userActivityRepository.login(userId)) {
+            out.printf("User logged in: %s%n", userId.id());
+        }
     }
 
     public void logout(UserId userId) {
-        userActivityRepository.logout(userId);
+        if (userActivityRepository.logout(userId)) {
+            out.printf("User logged out: %s%n", userId.id());
+        }
     }
 
     public void dataModify(UserId userId) {

@@ -33,6 +33,44 @@ class UserActivityServiceTest {
     }
 
     @Test
+    void successfulLoginIsPrinted() {
+        when(repository.login(ALICE)).thenReturn(true);
+
+        service.login(ALICE);
+
+        assertEquals("User logged in: alice" + NL, printed());
+    }
+
+    @Test
+    void ignoredLoginPrintsNothing() {
+        when(repository.login(ALICE)).thenReturn(false);
+
+        service.login(ALICE);
+
+        verify(repository).login(ALICE);
+        assertEquals("", printed());
+    }
+
+    @Test
+    void successfulLogoutIsPrinted() {
+        when(repository.logout(ALICE)).thenReturn(true);
+
+        service.logout(ALICE);
+
+        assertEquals("User logged out: alice" + NL, printed());
+    }
+
+    @Test
+    void ignoredLogoutPrintsNothing() {
+        when(repository.logout(ALICE)).thenReturn(false);
+
+        service.logout(ALICE);
+
+        verify(repository).logout(ALICE);
+        assertEquals("", printed());
+    }
+
+    @Test
     void recordedDataModificationIsPrinted() {
         when(repository.dataModify(ALICE)).thenReturn(true);
 
