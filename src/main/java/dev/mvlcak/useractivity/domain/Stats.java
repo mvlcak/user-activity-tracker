@@ -2,5 +2,5 @@ package dev.mvlcak.useractivity.domain;
 
 import java.util.Map;
 
-public record Stats(Long loggedUsers, Map<UserId, Long> dataModifications) {
+public record Stats(long loggedInUsers, Map<UserId, Long> dataModifications) {
 }

@@ -18,7 +18,7 @@ public sealed interface Command {
      * Logs in a user.
      * A user who is already logged in cannot log in again.
      *
-     * @param userId
+     * @param userId the user to log in
      */
     record Login(UserId userId) implements UserCommand {
         public static final String NAME = "LOGIN";
@@ -28,7 +28,7 @@ public sealed interface Command {
      * Logs out a user.
      * A user who is not logged in cannot be logged out.
      *
-     * @param userId
+     * @param userId the user to log out
      */
     record Logout(UserId userId) implements UserCommand {
         public static final String NAME = "LOGOUT";
@@ -40,7 +40,7 @@ public sealed interface Command {
      * If the user is not logged in, the command should be ignored.
      * Multiple commands with the same user_id must result to multiple modification entries
      *
-     * @param userId
+     * @param userId the logged-in user modifying data
      */
     record DataModify(UserId userId) implements UserCommand {
         public static final String NAME = "DATA_MODIFY";

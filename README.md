@@ -12,6 +12,12 @@ Command line activity tracker
 1. `mvn clean package`
 2. `java -jar ./target/user-activity-tracker-1.0.jar`
 
+## Run the Tests
+
+`mvn test`
+
+This runs the unit tests and `UserActivitySimulationTest`, which simulates many users working concurrently.
+
 ## Commands
 
 Commands are read from STDIN, one per line, and processed asynchronously.
@@ -73,14 +79,14 @@ End of input (Ctrl+D or the end of a piped file) shuts the application down the 
 
 ### Invalid input
 
-| Input              | Reason                                 |
-|--------------------|----------------------------------------|
-| `login(alice)`     | Unknown command (names are upper-case) |
-| `LOGIN()`          | `user_id` is required                  |
-| `LOGIN(alice bob)` | Malformed command                      |
-| `LOGIN(al!ce)`     | Invalid `user_id` characters           |
-| `STATS(alice)`     | `STATS` takes no arguments             |
-| `FOO(alice)`       | Unknown command                        |
+| Input              | Reason                                   |
+|--------------------|------------------------------------------|
+| `login(alice)`     | Malformed command (names are upper-case) |
+| `LOGIN()`          | `user_id` is required                    |
+| `LOGIN(alice bob)` | Malformed command                        |
+| `LOGIN(al!ce)`     | Invalid `user_id` characters             |
+| `STATS(alice)`     | `STATS` takes no arguments               |
+| `FOO(alice)`       | Unknown command                          |
 
 ### Example
 
@@ -96,3 +102,44 @@ STATS()
 LOGOUT(alice)
 EXIT()
 ```
+
+## Concurrency
+
+Commands are read on the main thread and handed off to worker threads; reading never waits for the
+database. Commands run in parallel, with one guarantee:
+
+**Commands for the same user run in the order they were entered. Commands for different users run concurrently.**
+
+### Why commands for one user must stay in order
+
+Every rule for a user command depends on the commands that came before it:
+
+- `LOGIN` is ignored if the user is already logged in,
+- `LOGOUT` is ignored if the user is not logged in,
+- `DATA_MODIFY` is ignored if the user is not logged in.
+
+If commands ran in any order, the result would depend on thread scheduling, not on the input. Given
+
+```
+LOGIN(alice)
+DATA_MODIFY(alice)
+```
+
+a worker could run `DATA_MODIFY` before `LOGIN` and ignore the modification. The database would stay
+consistent, but the result would contradict what was typed, and the same input could give different
+statistics on different runs.
+
+There is no reason to order commands **across** users. One user's commands never change how another user's
+commands turn out, so they can safely run in parallel. A single global queue would also be correct, but it
+would process everything on one thread, which defeats asynchronous processing.
+
+### `STATS()`
+
+`STATS()` reads the state of all users, so ordering per user is not enough for it. It waits until every
+command entered before it has finished, then prints. Its output therefore reflects exactly the input
+that precedes it.
+
+### Shutdown
+
+On `EXIT()` or end of input, the application stops accepting commands, finishes every command already
+submitted, and only then closes the database.

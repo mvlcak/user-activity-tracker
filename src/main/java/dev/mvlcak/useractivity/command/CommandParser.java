@@ -14,7 +14,7 @@ public final class CommandParser {
         if (line == null) {
             throw new InvalidCommandException("Empty input");
         }
-        Matcher m = SYNTAX.matcher(line.strip());
+        Matcher m = SYNTAX.matcher(line);
         if (!m.matches()) {
             throw new InvalidCommandException("Malformed command: '" + line + "'");
         }
@@ -41,7 +41,11 @@ public final class CommandParser {
         if (arg.isEmpty()) {
             throw new InvalidCommandException(name + " requires a user_id");
         }
-        return new UserId(arg);
+        try {
+            return new UserId(arg);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidCommandException(e.getMessage());
+        }
     }
 
     private static void requireNoArg(String name, String arg) {
